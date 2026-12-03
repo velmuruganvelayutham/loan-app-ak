@@ -249,5 +249,9 @@
   "paidlabel":"Paid",
   "unpaidlabel":"Unpaid",
   "signature":"Sign",
-  "notrunningaccountsbook":"Not Running Accounts"
+  "notrunningaccountsbook":"Not Running Accounts",
+  "runningtotal": "Running Total",
+  "rangefrom": "From",
+  "rangeto": "To",
+  "rangetotal": "Range Total"
 }

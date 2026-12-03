@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
 import { Button, Container, Form, Row, Col } from 'react-bootstrap';
 import axios from "axios";
 import { baseURL } from "./utils/constant";
@@ -23,11 +23,30 @@ function AddReceipt1() {
   //const [disabledcolumn, setDisabledColumn] = useState(true);
   const [updateUI, setUpdateUI] = useState(false);
   const [isRestore, setIsRestore] = useState(false);
-  const [total, setTotal] = useState(0);
+  const [rangeFrom, setRangeFrom] = useState("");
+  const [rangeTo, setRangeTo] = useState("");
   const lineRef = useRef(null);
   const [linenames, setLineNames] = useState([]);
   const [SelectDisabled, setSelectDisabled] = useState(false);
   const loannoRefs = useRef([]);
+
+  // Totals are derived from the rows, so they are always current.
+  const runningTotals = useMemo(() => {
+    let sum = 0;
+    return rowsData.map((row) => {
+      sum += Number(row.amount) || 0;
+      return sum;
+    });
+  }, [rowsData]);
+  const total = runningTotals.length > 0 ? runningTotals[runningTotals.length - 1] : 0;
+  const rangeTotal = useMemo(() => {
+    if (rangeFrom === "" && rangeTo === "") return "";
+    const a = rangeFrom === "" ? 1 : Number(rangeFrom);
+    const b = rangeTo === "" ? rowsData.length : Number(rangeTo);
+    const start = Math.max(Math.min(a, b), 1);
+    const end = Math.max(a, b);
+    return rowsData.reduce((sum, row, i) => (i + 1 >= start && i + 1 <= end ? sum + (Number(row.amount) || 0) : sum), 0);
+  }, [rowsData, rangeFrom, rangeTo]);
  
   useEffect(() => {
     async function fetchData() {
@@ -97,7 +116,6 @@ function AddReceipt1() {
     else {
       setSelectDisabled(false)
     }
-    calTotal();
   }
   
   
@@ -138,7 +156,6 @@ function AddReceipt1() {
               }, 0);
               return updatedRows; // Return the updated rows to set the new state
             });
-            calTotal();
           }
           else {
             form.elements[index + 9]?.focus();
@@ -162,21 +179,11 @@ function AddReceipt1() {
   
 
   
-  const calTotal = () => {
-    
-    let totalValue = rowsData.reduce((previousValue, currentValue) => {
-      return parseFloat(previousValue + Number(currentValue.amount))
-    }, 0);
-    setTotal(totalValue);
-  }
   const deleteTableRows = (index) => {
     const rows = [...rowsData];
     rows.splice(index, 1);
-    setRowsData(rows);
-    let totalvalue = rows.reduce((previousValue, currentValue) => {
-      return parseFloat(previousValue + Number(currentValue.amount))
-    }, 0);
-    setTotal(totalvalue);
+    // Keep serial numbers continuous after a delete.
+    setRowsData(rows.map((row, i) => ({ ...row, serialno: i + 1 })));
     if (Number(rowsData.length) === 1) {
       setSelectDisabled(false)
     }
@@ -196,7 +203,6 @@ function AddReceipt1() {
         rowsInput[index][name] = value;
         setRowsData(rowsInput);
       }
-      calTotal();
     }
     else {
       rowsInput[index][name] = value;
@@ -381,7 +387,8 @@ function AddReceipt1() {
   const ClearDetails = () => {
     setRowsData([]);
     setUpdateUI(false);
-    setTotal(0);
+    setRangeFrom("");
+    setRangeTo("");
     setRefresh((prevState) => !prevState)
     startdateRef.current.value = startOfWeek();
     setSelectDisabled(false)
@@ -399,9 +406,7 @@ function AddReceipt1() {
           if (oldReference.length > 0) {
             const parsedDate = dateFormat(oldReference[0].receiptdate);
             startdateRef.current.value = parsedDate;
-            let totalvalue = 0;
             const rowsInput = oldReference.map((item, i) => {
-              totalvalue = totalvalue + Number(item.collectedamount)
               return {
                 serialno: i + 1,
                 loanno: item.loannumber,
@@ -414,7 +419,6 @@ function AddReceipt1() {
               }
             })
             setRowsData(rowsInput);
-            setTotal(totalvalue);
             setIsRestore(true);
             setUpdateUI(true);
           }
@@ -483,7 +487,24 @@ function AddReceipt1() {
             </Form.Group>
           </Col>
         </Row>
-        <Row className="justify-content-md-center mt-5 ">
+        <Row className="mt-3 align-items-end">
+          <Col xs={6} md={2} className="rounded bg-white">
+            <Form.Group className="mb-3">
+              <Form.Label>{t('rangefrom')}</Form.Label>
+              <Form.Control type="number" min="1" value={rangeFrom} onChange={(e) => setRangeFrom(e.target.value)} />
+            </Form.Group>
+          </Col>
+          <Col xs={6} md={2} className="rounded bg-white">
+            <Form.Group className="mb-3">
+              <Form.Label>{t('rangeto')}</Form.Label>
+              <Form.Control type="number" min="1" value={rangeTo} onChange={(e) => setRangeTo(e.target.value)} />
+            </Form.Group>
+          </Col>
+          <Col xs={12} md={4} className="rounded bg-white">
+            <div className="mb-3 fw-bold fs-5">{t('rangetotal')} : {rangeTotal}</div>
+          </Col>
+        </Row>
+        <Row className="justify-content-md-center mt-3 ">
 
           <Table className="table table-striped table-primary table-hover text-center  table-bordered border-dark" size="sm">
             <thead>
@@ -496,11 +517,12 @@ function AddReceipt1() {
                 <th>{t('due')}</th>
                 <th>{t('weekno')}</th>
                 <th>{t('amount')}</th>
+                <th>{t('runningtotal')}</th>
                 <th><Button className="btn btn-success" onClick={addTableRows} >+</Button></th>
               </tr>
             </thead>
             <tbody>
-              <TableRows rowsData={rowsData} deleteTableRows={deleteTableRows} handleChange={handleChange} RestoreLoan={RestoreLoan} isRestore={isRestore} loannoRefs={loannoRefs} />
+              <TableRows rowsData={rowsData} runningTotals={runningTotals} deleteTableRows={deleteTableRows} handleChange={handleChange} RestoreLoan={RestoreLoan} isRestore={isRestore} loannoRefs={loannoRefs} />
             </tbody>
             <tr className="dailyrecordtotalheight">
               <td></td>
@@ -510,6 +532,7 @@ function AddReceipt1() {
               <td></td>
               <td className='fw-bold' style={{ fontSize: "12px", textAlign: "center" }}>{t('total')}</td>
               <td className='fw-bold' style={{ fontSize: "12px", textAlign: "center" }}>{total}</td>
+              <td></td>
               <td></td>
             </tr>
           </Table>
@@ -544,7 +567,7 @@ function AddReceipt1() {
   )
 }
 
-function TableRows({ rowsData, deleteTableRows, handleChange, RestoreLoan, isRestore, loannoRefs }) {
+function TableRows({ rowsData, runningTotals, deleteTableRows, handleChange, RestoreLoan, isRestore, loannoRefs }) {
   return (
     rowsData.map((data, index) => {
       const { serialno, loanno, customer_id, customername, loanamount, dueamount, weekno, amount } = data;
@@ -562,6 +585,7 @@ function TableRows({ rowsData, deleteTableRows, handleChange, RestoreLoan, isRes
           <td><input type="text" value={dueamount} name="dueamount" className="form-control" disabled /> </td>
           <td><input type="number" value={weekno} onChange={(evnt) => (handleChange(index, evnt))} name="weekno" className="form-control" /> </td>
           <td><input type="number" value={amount} onChange={(evnt) => (handleChange(index, evnt))} name="amount" className="form-control" /> </td>
+          <td className="fw-bold align-middle">{runningTotals[index]}</td>
           <td><Button className="btn btn-danger" onClick={() => (deleteTableRows(index))}>x</Button></td>
         </tr>
       )
