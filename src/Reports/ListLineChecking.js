@@ -178,16 +178,16 @@ const ListLineChecking = ({ pendingLoans, date, company, isPrinting, bookno, lin
               <th style={{ fontSize: "9px", width: "5%" }}>
                 {t('enddate')}
               </th>
-              {isAKGuru && <th style={{ fontSize: "9px", width: "4%" }}>
+              {isAKGuru && <th style={{ fontSize: "9px", width: "5%" }}>
                 {t('lastreceiptdate')}
               </th>}
-              <th style={{ fontSize: "11px", width: "6%", textAlign: "center" }}>
+              <th style={{ fontSize: "11px", width: "5.5%", textAlign: "center" }}>
                 {t('loanamount')}
               </th>
               <th style={{ fontSize: "11px", width: "5%", textAlign: "center" }}>
                 {t('pay')}
               </th>
-              <th style={{ fontSize: "9px", width: "6%", textAlign: "left" }}>
+              <th style={{ fontSize: "9px", width: "5.5%", textAlign: "left" }}>
                 {t('pending')}
               </th>
               <th style={{ fontSize: "11px", width: "1.5%" }}></th>
