@@ -4,8 +4,9 @@ import { Table, Pagination } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { dateFormatdd } from "../FunctionsGlobal/StartDateFn"
 var first = [];
+const isAKGuru = process.env.REACT_APP_LOAN_APP_CUSTOMER === "AK GURU FINANCE";
 
-const ListLineChecking = ({ pendingLoans, date, company, isPrinting, bookno, lineno, bond }) => {
+const ListLineChecking = ({ pendingLoans, date, company, isPrinting, bookno, lineno, bond, datefrom }) => {
 
   const { t } = useTranslation();
   const [currentPage, setCurrentPage] = useState(1);
@@ -139,10 +140,10 @@ const ListLineChecking = ({ pendingLoans, date, company, isPrinting, bookno, lin
           <div style={{ display: "flex", alignItems: "center" }} className='col-sm-12 fixed linechecking-print-margin'>
             {bookno !== "" && (<div className='col-sm-3 fixed' style={{ whiteSpace: "normal", wordWrap: "break-word" }} >{t('city') + " : " + first.city}</div>)}
 
-            <div className={bookno !== '' ? 'col-sm-3 fixed' : 'col-sm-6 fixed'}>{t('customer') + " : " + first.linemanname}</div>
+            <div className={bookno !== '' ? (isAKGuru ? 'col-sm-2 fixed' : 'col-sm-3 fixed') : 'col-sm-6 fixed'}>{t('customer') + " : " + first.linemanname}</div>
             <div className='col-sm-2 fixed'>{t('line') + " : " + (pendingLoans.length > 0 ? first.lineno : "")}</div>
             {bookno !== "" && (<div className='col-sm-2 fixed'>{t("bookno") + " : " + (pendingLoans.length > 0 ? first.bookno : "")}</div>)}
-            <div className='col-sm-2 fixed'>{t("date") + " : " + dateFormatdd(date)}</div>
+            <div className={isAKGuru ? 'col-sm-3 fixed' : 'col-sm-2 fixed'} style={isAKGuru ? { whiteSpace: "nowrap" } : undefined}>{t("date") + " : " + (isAKGuru && datefrom ? dateFormatdd(datefrom) + " - " : "") + dateFormatdd(date)}</div>
           </div>}
 
         <Table className='table table-bordered border-dark linecheckingtable' style={{ margin: 0, padding: 0, width: "103%" }}  >
@@ -159,11 +160,11 @@ const ListLineChecking = ({ pendingLoans, date, company, isPrinting, bookno, lin
               <th style={{ fontSize: "11px", width: "4%" }}>
                 {t('loannotooshort')}
               </th>
-              <th style={{ fontSize: "11px", width: "9%" }} >
+              <th style={{ fontSize: "11px", width: isAKGuru ? "7%" : "9%" }} >
                 {t('customer')}
               </th>
               <th style={{ fontSize: "11px", width: "2%" }}></th>
-              <th style={{ fontSize: "11px", width: "8%" }} >
+              <th style={{ fontSize: "11px", width: isAKGuru ? "6%" : "8%" }} >
                 {t('fathername')}
               </th>
               {bond ? <th style={{ fontSize: "10px", width: "6%" }}>{t('bond')}</th> :
@@ -177,6 +178,9 @@ const ListLineChecking = ({ pendingLoans, date, company, isPrinting, bookno, lin
               <th style={{ fontSize: "9px", width: "5%" }}>
                 {t('enddate')}
               </th>
+              {isAKGuru && <th style={{ fontSize: "9px", width: "4%" }}>
+                {t('lastreceiptdate')}
+              </th>}
               <th style={{ fontSize: "11px", width: "6%", textAlign: "center" }}>
                 {t('loanamount')}
               </th>
@@ -259,6 +263,7 @@ const ListLineChecking = ({ pendingLoans, date, company, isPrinting, bookno, lin
                       {bond ? <td style={{ fontSize: "11px" }}>{customer.cheque}</td> : <td style={{ fontSize: "12px", wordWrap: "break-word", padding: "0px", margin: "0px", whiteSpace: "normal", minHeight: customer.mobileno && customer.mobileno.toString().split('\n').length > 1 ? "auto" : "15px", maxHeight: customer.mobileno && customer.mobileno.toString().split('\n').length > 1 ? "60px" : "auto" }}>{customer.mobileno}</td>}
                       {bond && <td style={{ fontSize: "11px"}} className='text-nowrap overflow-hidden'>{customer.referencecity}</td>}
                       <td style={{ fontSize: "11px" }} className='text-nowrap overflow-hidden'>{dateFormatdd(customer.finisheddate)}</td>
+                      {isAKGuru && <td style={{ fontSize: "11px" }} className='text-nowrap overflow-hidden'>{customer.lastreceiptdate ? dateFormatdd(customer.lastreceiptdate) : ""}</td>}
                       <td style={{ fontSize: "11px", textAlign: "center" }} className='text-nowrap overflow-hidden'>{pending}</td>
                       <td style={{ fontSize: "11px", textAlign: "center" }} className='text-nowrap overflow-hidden'>{duepending > 0 ? duepending : ""}</td>
                       {
@@ -292,6 +297,7 @@ const ListLineChecking = ({ pendingLoans, date, company, isPrinting, bookno, lin
               <td ></td>
               <td ></td>
               {bond && <td></td>}
+              {isAKGuru && <td></td>}
               <td className='fw-bold' style={{ fontSize: "10px", textAlign: "center" }}>{t('pagetotal')}</td>
               <td className='fw-bold' style={{ fontSize: "11px", textAlign: "center" }}>{pagetotal}</td>
               <td className='fw-bold' style={{ fontSize: "11px", textAlign: "center" }}>{pendingtotal}</td>
@@ -313,6 +319,7 @@ const ListLineChecking = ({ pendingLoans, date, company, isPrinting, bookno, lin
               <td></td>
               <td></td>
               {bond && <td></td>}
+              {isAKGuru && <td></td>}
               <td className='fw-bold' style={{ fontSize: "13px", textAlign: "center" }}>{t('totalcount')}</td>
               <td className='fw-bold' style={{ fontSize: "13px", textAlign: "center" }}>{totals.total}</td>
               <td className='fw-bold' style={{ fontSize: "13px", textAlign: "center" }}>{totals.totalDuePending}</td>

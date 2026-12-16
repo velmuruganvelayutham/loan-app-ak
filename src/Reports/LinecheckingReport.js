@@ -202,7 +202,7 @@ function LinecheckingReport() {
 
     const renderLineCheckingList = (
         <Row ref={componentRef}>
-            <ListLineChecking pendingLoans={Number(reportType.current.value) === 0 ? checkingData : checkingDetailsLine} date={endDateRef.current.value}
+            <ListLineChecking pendingLoans={Number(reportType.current.value) === 0 ? checkingData : checkingDetailsLine} date={endDateRef.current.value} datefrom={startDateRef.current.value}
                 company={company.length > 0 ? company[0].companyname : ""} isPrinting={isPrinting} bookno={bookRef.current ? bookRef.current.value : ""} lineno={line} bond={radioRef.current ? Number(radioRef.current.querySelector('input[name="option"]:checked').value) === 4 ? true : false : false} />
 
         </Row>
